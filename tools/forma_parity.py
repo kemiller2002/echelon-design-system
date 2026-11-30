@@ -45,6 +45,12 @@ REFERENCE = json.loads((ROOT / "tests/fixtures/forma-v0.14.0-release.json").read
 _APPROVED_FILE = json.loads((ROOT / "tests/fixtures/approved-brand-deviations.json").read_text())
 APPROVED = _APPROVED_FILE["deviations"]
 MARKETING = _APPROVED_FILE["marketing"]
+MARKETING_CSS = _APPROVED_FILE["marketingCssDeviations"]
+
+
+def css_triples(deviations: list[dict]) -> frozenset:
+    """(property, from, to) triples of approved deviations (pure)."""
+    return frozenset((f"color-{d['group']}-{d['key']}", d["from"], d["to"]) for d in deviations)
 
 
 def with_deviations(manifest: dict) -> dict:
@@ -86,12 +92,14 @@ def with_primitive_deviations(primitives: dict) -> dict:
     return updated
 
 
-def line_deltas(ref_lines: list[str], built_lines: list[str], comments_ok: bool = False) -> list[str]:
+def line_deltas(ref_lines: list[str], built_lines: list[str], comments_ok: bool = False,
+                extra: frozenset = frozenset()) -> list[str]:
     """Differences between two CSS line lists that are not approved deviations (empty when only approved ones differ).
 
     An approved difference is a custom-property line whose name, old value and new value are one of the
-    approved (property, from, to) triples; with comments_ok, a pair of one-line comments may also differ."""
-    allowed = {(f"color-{d['group']}-{d['key']}", d["from"], d["to"]) for d in APPROVED}
+    approved (property, from, to) triples, plus those in `extra` (the marketing-only deltas of 1.1.3);
+    with comments_ok, a pair of one-line comments may also differ."""
+    allowed = css_triples(APPROVED) | extra
     if len(ref_lines) != len(built_lines):
         return [f"line count {len(ref_lines)} != {len(built_lines)}"]
 
@@ -214,7 +222,7 @@ def main(argv=None) -> int:
     theme_release = (release / "forma-marketing-theme-echelon.css").read_text()
     ours_body, theirs_body = after_header(marketing).split("\n"), after_header(theme_release).split("\n")
     changed = [(a, b) for a, b in zip(theirs_body, ours_body) if a != b]
-    deltas = line_deltas(theirs_body, ours_body, comments_ok=True)
+    deltas = line_deltas(theirs_body, ours_body, comments_ok=True, extra=css_triples(MARKETING_CSS))
     check(not deltas,
           f"dist/echelon-marketing.css body equals forma-marketing-theme-echelon.css except {len(changed)} lines: comments and approved colour values {deltas or ''}")
     for theirs_line, ours_line in changed:
@@ -223,7 +231,7 @@ def main(argv=None) -> int:
     combined = (release / "forma-echelon-marketing.css").read_text()
     reconstructed = css_only(after_header(neutral)) + css_only(after_header(marketing))
     expected = css_only(combined)
-    check(not line_deltas(expected, reconstructed),
+    check(not line_deltas(expected, reconstructed, extra=css_triples(MARKETING_CSS)),
           f"forma-marketing.css + dist/echelon-marketing.css = forma-echelon-marketing.css ({len(expected)} CSS lines, comments and blank lines removed)")
     return 1 if failures else 0
 

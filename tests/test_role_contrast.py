@@ -2,7 +2,8 @@
 
 Covers the brand layer (dist/echelon.css, 1.1.1), the marketing theme and the application layer
 (1.1.2): text-secondary, accent-primary and accent-secondary on the backgrounds they are used on,
-inverse text on the accents, and the two app accents. Values come from the committed output, so a
+inverse text on the accents, and the two app accents. 1.1.3 (OWNER-2026-11-30-04) adds text-muted on
+the marketing surfaces. Values come from the committed output, so a
 hand edit or a stale build fails here as well."""
 import pathlib
 import re
@@ -75,9 +76,25 @@ class MarketingRoles(unittest.TestCase):
 
     def test_out_of_scope_roles_keep_their_values(self):
         light, dark = marketing("light"), marketing("dark")
-        self.assertEqual((light["control-track"], light["control-active"], light["text-muted"]), ("#686d68", "#905831", "#686d68"))
+        self.assertEqual((light["control-track"], light["control-active"]), ("#686d68", "#905831"))
         self.assertEqual((dark["control-track"], dark["control-active"]), ("#686d68", "#a87e5e"))
         self.assertEqual((light["accent-hover"], dark["accent-hover"]), ("#74461f", "#c9a07f"))
+
+    def test_light_muted_reaches_aa_on_every_light_surface_without_outranking_secondary(self):
+        c = marketing("light")
+        for surface in ("surface-primary", "surface-elevated", "surface-secondary"):
+            with self.subTest(surface=surface):
+                self.assertGreaterEqual(ratio(c["text-muted"], c[surface]), AA)
+        # Hierarchy: muted is never darker (higher contrast on the surface) than secondary.
+        self.assertLessEqual(ratio(c["text-muted"], c["surface-secondary"]), ratio(c["text-secondary"], c["surface-secondary"]))
+        self.assertEqual(c["text-muted"], "#606560")
+
+    def test_dark_muted_already_passes_aa_and_is_unchanged(self):
+        c = marketing("dark")
+        for surface in ("surface-primary", "surface-elevated", "surface-secondary"):
+            with self.subTest(surface=surface):
+                self.assertGreaterEqual(ratio(c["text-muted"], c[surface]), AA)
+        self.assertEqual(c["text-muted"], "#e3e0d7")
 
     def test_marketing_matches_brand_layer(self):
         brand = (ROOT / "dist/echelon.css").read_text()
