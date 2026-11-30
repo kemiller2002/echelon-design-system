@@ -14,7 +14,7 @@
             "$value": "{primitive.color.graphite-aa}"
           },
           "muted": {
-            "$value": "{primitive.color.graphite}"
+            "$value": "{primitive.color.graphite-muted-aa}"
           },
           "on-secondary-surface": {
             "$value": "{primitive.color.forged-iron}"
