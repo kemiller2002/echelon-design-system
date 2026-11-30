@@ -14,7 +14,10 @@ directory (independent of the committed pin) and checks:
    primitive and the rendered theme CSS equal Forma 0.14.0's sources, apart
    from identity.assets and the token file's $description;
 2. dist/echelon.css is byte-identical to dist/brands/echelon.css in the
-   release tarball and to BrandCompiler's output for Forma's own manifest;
+   release tarball and to BrandCompiler's output for Forma's own manifest,
+   apart from the owner-approved colour values listed in
+   tests/fixtures/approved-brand-deviations.json (exact property, old and new
+   value; nothing else may differ);
 3. marketing: dist/echelon-marketing.css differs from the release's
    forma-marketing-theme-echelon.css only in comment lines, and
    forma-marketing.css followed by dist/echelon-marketing.css has exactly the
@@ -35,6 +38,38 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build_theme  # noqa: E402
 
 REFERENCE = json.loads((ROOT / "tests/fixtures/forma-v0.14.0-release.json").read_text())
+APPROVED = json.loads((ROOT / "tests/fixtures/approved-brand-deviations.json").read_text())["deviations"]
+
+
+def with_deviations(manifest: dict) -> dict:
+    """Forma's manifest with every owner-approved token value applied (pure; the input is not changed)."""
+    updated = json.loads(json.dumps(manifest))
+    for d in APPROVED:
+        group = updated["themes"][d["theme"]]["color"][d["group"]]
+        assert group[d["key"]] == d["from"], f"approved deviation {d} does not start from Forma 0.14.0's value"
+        group[d["key"]] = d["to"]
+    return updated
+
+
+def approved_css_deltas(reference: str, built: str) -> list[str]:
+    """Differences between two brand CSS files that are not approved deviations (empty when only approved ones differ)."""
+    allowed = {(f"color-{d['group']}-{d['key']}", d["from"], d["to"]) for d in APPROVED}
+    ref_lines, built_lines = reference.split("\n"), built.split("\n")
+    if len(ref_lines) != len(built_lines):
+        return [f"line count {len(ref_lines)} != {len(built_lines)}"]
+
+    def parsed(line):
+        m = re.fullmatch(r"\s*--(?:ef|forma)-([a-z0-9-]+): (#[0-9a-f]{6});", line)
+        return m.groups() if m else None
+
+    def unapproved(pair):
+        a, b = pair
+        if a == b:
+            return False
+        pa, pb = parsed(a), parsed(b)
+        return not (pa and pb and pa[0] == pb[0] and (pa[0], pa[1], pb[1]) in allowed)
+
+    return [f"{a.strip()} -> {b.strip()}" for a, b in zip(ref_lines, built_lines) if unapproved((a, b))]
 
 
 def sha256(data: bytes) -> str:
@@ -89,7 +124,8 @@ def main(argv=None) -> int:
     theirs = json.loads((forma / "brands/echelon.brand.json").read_text())
     ours = json.loads((ROOT / "theme/echelon.brand.json").read_text())
     theirs["identity"].pop("assets"), ours["identity"].pop("assets")
-    check(theirs == ours, "theme/echelon.brand.json equals Forma's brands/echelon.brand.json apart from identity.assets")
+    check(with_deviations(theirs) == ours,
+          f"theme/echelon.brand.json equals Forma's brands/echelon.brand.json apart from identity.assets and the {len(APPROVED)} owner-approved colour values")
     theirs = json.loads((forma / "themes/echelon/marketing.tokens.json").read_text())
     ours = json.loads((ROOT / "theme/echelon-marketing.tokens.json").read_text())
     theirs.pop("$description"), ours.pop("$description")
@@ -113,16 +149,18 @@ def main(argv=None) -> int:
         marketing = (out / "dist/echelon-marketing.css").read_text()
 
         # 2. Brand CSS. Also compile Forma's own manifest with the same staged compiler.
-        check(built_css == reference_css,
-              f"dist/echelon.css is byte-identical to Forma v0.14.0 release dist/brands/echelon.css (sha256 {sha256(built_css)})")
+        deltas = approved_css_deltas(reference_css.decode(), built_css.decode())
+        check(not deltas,
+              f"dist/echelon.css is byte-identical to Forma v0.14.0 release dist/brands/echelon.css apart from approved colour values (sha256 {sha256(built_css)}) {deltas or ''}")
         with tempfile.TemporaryDirectory(prefix="forma-own-") as tmp2:
             work = pathlib.Path(tmp2)
             project, _ = build_theme.stage_compiler(forma, "BrandCompiler", work)
             (work / "in").mkdir()
-            (work / "in/echelon.brand.json").write_bytes((forma / "brands/echelon.brand.json").read_bytes())
+            (work / "in/echelon.brand.json").write_text(
+                json.dumps(with_deviations(json.loads((forma / "brands/echelon.brand.json").read_text())), indent=2) + "\n")
             build_theme.dotnet_run(project, work / "in", work / "out")
             check((work / "out/echelon.css").read_bytes() == built_css,
-                  "dist/echelon.css is byte-identical to BrandCompiler output for Forma's own brands/echelon.brand.json")
+                  "dist/echelon.css is byte-identical to BrandCompiler output for Forma's own brands/echelon.brand.json plus the approved colour values")
 
     # 3. Marketing.
     theme_release = (release / "forma-marketing-theme-echelon.css").read_text()

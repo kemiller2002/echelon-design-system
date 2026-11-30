@@ -2,9 +2,9 @@
 
 **Package:** `@echelon-foundry/echelon-theme`
 **Decision:** EDS-ADR-002 (Echelon branding moves out of Forma into this repository)
-**Status:** `1.1.0`, built against Forma v1.0.0 (`97ea220`) and render-tested on Forma v1.0.1. It uses `data-forma-brand` and `--forma-*`. CI separately proves that the same sources built against Forma v0.14.0 reproduce that release's Echelon output byte for byte. `1.1.0` adds the Echelon application layer and self-hosted fonts; `dist/echelon.css` is unchanged from `1.0.0`.
+**Status:** `1.1.1`, built against Forma v1.0.0 (`97ea220`) and render-tested on Forma v1.0.1. It uses `data-forma-brand` and `--forma-*`. CI separately proves that the same sources built against Forma v0.14.0 reproduce that release's Echelon output byte for byte, apart from the five owner-approved AA colour values of `1.1.1` (`tests/fixtures/approved-brand-deviations.json`). `1.1.0` adds the Echelon application layer and self-hosted fonts; `dist/echelon.css` was unchanged from `1.0.0` until `1.1.1`, which changes only those five colour values (see the README changes list).
 
-The colors are **carried from Forma 0.14.0, not a frozen v1 palette**. They are the verified values in [`brand/AUDIT.md`](../brand/AUDIT.md), unchanged.
+The colors are **carried from Forma 0.14.0, not a frozen v1 palette**. They are the verified values in [`brand/AUDIT.md`](../brand/AUDIT.md), except the five that `1.1.1` darkens or lightens to reach WCAG AA on `surface-secondary` (README, 1.1.1).
 
 ## What the package contains
 

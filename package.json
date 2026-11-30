@@ -1,6 +1,6 @@
 {
   "name": "@echelon-foundry/echelon-theme",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Echelon Foundry theme for Forma: compiled brand CSS, marketing theme CSS, the Echelon application layer, self-hosted fonts (SIL OFL 1.1), approved corporate marks and an integrity manifest.",
   "license": "UNLICENSED",
   "repository": {
