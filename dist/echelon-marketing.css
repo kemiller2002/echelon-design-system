@@ -1,4 +1,4 @@
-/*! @echelon-foundry/echelon-theme 1.1.1 | echelon-marketing.css
+/*! @echelon-foundry/echelon-theme 1.1.2 | echelon-marketing.css
     Echelon marketing theme. Load after Forma's forma-marketing.css.
     Built by tools/build_theme.py with Forma v1.0.0 (97ea2206973ea98f3b5e684ec14feb0ed32e06d5), brand attribute data-forma-brand.
     Palette carried from Forma 0.14.0, not a frozen v1 palette. Do not edit; pin by version and sha256. */
@@ -55,8 +55,8 @@
 }
   :root, [data-forma-theme="light"] {
   --forma-color-accent-hover: #74461f;
-  --forma-color-accent-primary: #905831;
-  --forma-color-accent-secondary: #47756b;
+  --forma-color-accent-primary: #8c5530;
+  --forma-color-accent-secondary: #406a61;
   --forma-color-border-functional: #3a403c;
   --forma-color-border-subtle: #e3e0d7;
   --forma-color-control-active: #905831;
@@ -78,13 +78,13 @@
   --forma-color-text-muted: #686d68;
   --forma-color-text-on-secondary-surface: #3a403c;
   --forma-color-text-primary: #171a18;
-  --forma-color-text-secondary: #686d68;
+  --forma-color-text-secondary: #5f635f;
 }
   @media (prefers-color-scheme: dark) {
     :root:not([data-forma-theme]) {
   --forma-color-accent-hover: #c9a07f;
-  --forma-color-accent-primary: #a87e5e;
-  --forma-color-accent-secondary: #698d84;
+  --forma-color-accent-primary: #ab8364;
+  --forma-color-accent-secondary: #6f9289;
   --forma-color-border-functional: #e3e0d7;
   --forma-color-border-subtle: #3a403c;
   --forma-color-control-active: #a87e5e;
@@ -111,8 +111,8 @@
   }
   [data-forma-theme="dark"] {
   --forma-color-accent-hover: #c9a07f;
-  --forma-color-accent-primary: #a87e5e;
-  --forma-color-accent-secondary: #698d84;
+  --forma-color-accent-primary: #ab8364;
+  --forma-color-accent-secondary: #6f9289;
   --forma-color-border-functional: #e3e0d7;
   --forma-color-border-subtle: #3a403c;
   --forma-color-control-active: #a87e5e;

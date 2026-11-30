@@ -11,7 +11,7 @@
             "$value": "{primitive.color.foundry-charcoal}"
           },
           "secondary": {
-            "$value": "{primitive.color.graphite}"
+            "$value": "{primitive.color.graphite-aa}"
           },
           "muted": {
             "$value": "{primitive.color.graphite}"
@@ -42,7 +42,7 @@
         },
         "accent": {
           "primary": {
-            "$value": "{primitive.color.oxide-bronze}"
+            "$value": "{primitive.color.oxide-bronze-aa}"
           },
           "hover": {
             "$value": "{primitive.color.oxide-bronze-deep}"
@@ -135,7 +135,7 @@
         },
         "accent": {
           "primary": {
-            "$value": "{primitive.color.oxide-bronze-light}"
+            "$value": "{primitive.color.oxide-bronze-light-aa}"
           },
           "hover": {
             "$value": "{primitive.color.oxide-bronze-pale}"
