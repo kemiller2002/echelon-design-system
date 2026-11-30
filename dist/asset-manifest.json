@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "package": "@echelon-foundry/echelon-theme",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "brand": "echelon",
   "brandAttribute": "data-forma-brand",
   "namespace": "forma",
@@ -98,19 +98,19 @@
       "path": "dist/echelon-marketing.css",
       "mediaType": "text/css",
       "bytes": 6818,
-      "sha256": "af10f491213bb565d9b0b787b9893287eb48893cb09d67aa3bd5f33acec4dcf6"
+      "sha256": "2be37679aec94daec75ab85fff6a7bf5b468e0276703968af47e6f074029444b"
     },
     {
       "path": "dist/echelon-fonts.css",
       "mediaType": "text/css",
       "bytes": 2669,
-      "sha256": "3d258f5f27593a29b71094ef393fb8fcc1cf1aa31d2c4b8352e400f657154584"
+      "sha256": "d479e2919731d1f0c48b139be82ca7f0664bb0a651daa8e0d1a39231b5d8a5e2"
     },
     {
       "path": "dist/echelon-app.css",
       "mediaType": "text/css",
-      "bytes": 29358,
-      "sha256": "81a7c84af7006b2f271f5e57b1eefc7cdcb595d0f81324eca7313e5f2c170500"
+      "bytes": 29363,
+      "sha256": "2924b6e015aadad8d34bae2369e620521f1c981c4b15dde86c0336114f22815d"
     }
   ],
   "fontPackages": [

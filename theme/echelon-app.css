@@ -30,9 +30,9 @@
        (#ef9a8b), in light and dark, because Forma's light danger is 2.36:1
        on the chrome. */
     --echelon-danger-on-chrome: #ef9a8b;
-    --echelon-accent-rule: #905831;      /* oxide bronze */
+    --echelon-accent-rule: #8c5530;      /* oxide bronze */
     --echelon-text-on-accent: #f8f6f1;
-    --echelon-action-primary: #905831;
+    --echelon-action-primary: #8c5530;
     --echelon-chip-settled-bg: #dde7e3;
     --echelon-chip-settled-text: #2f544b;
     --echelon-border-subtle: var(--forma-color-border-subtle);
@@ -60,9 +60,9 @@
     --echelon-surface-accent: #efe5da;
     --echelon-surface-chrome: #202421;
     --echelon-text-on-chrome: #f2efe7;
-    --echelon-accent-rule: #905831;
+    --echelon-accent-rule: #8c5530;
     --echelon-text-on-accent: #f8f6f1;
-    --echelon-action-primary: #905831;
+    --echelon-action-primary: #8c5530;
     --echelon-chip-settled-bg: #dde7e3;
     --echelon-chip-settled-text: #2f544b;
     --echelon-border-subtle: var(--forma-color-border-subtle);
@@ -78,7 +78,7 @@
     --echelon-surface-accent: #2a2520;
     --echelon-surface-chrome: #0f110f;
     --echelon-text-on-chrome: #f2efe7;
-    --echelon-accent-rule: #a87e5e;      /* bronze light */
+    --echelon-accent-rule: #ab8364;      /* bronze light */
     --echelon-text-on-accent: #171a18;
     --echelon-action-primary: #c9a07f;   /* bronze pale */
     --echelon-chip-settled-bg: #23332f;
@@ -95,7 +95,7 @@
       --echelon-surface-accent: #2a2520;
       --echelon-surface-chrome: #0f110f;
       --echelon-text-on-chrome: #f2efe7;
-      --echelon-accent-rule: #a87e5e;
+      --echelon-accent-rule: #ab8364;
       --echelon-text-on-accent: #171a18;
       --echelon-action-primary: #c9a07f;
       --echelon-chip-settled-bg: #23332f;
@@ -253,9 +253,9 @@
   [data-forma-brand="echelon"] .echelon-panel:is([data-echelon-surface="sunken"], [data-echelon-surface="accent"]) .forma-pairwise__versus {
     color: var(--echelon-text-secondary);
   }
-  /* Plain content links in panels: Forma's base link colour (#a87e5e in
-     dark) is 4.35:1 on the dark raised surface and 4.19:1 on the dark accent
-     surface, so they use the action colour: the same value as Forma's accent
+  /* Plain content links in panels: Forma's base link colour (#ab8364 in
+     dark) is 4.61:1 on the dark raised surface but only 4.45:1 on the dark
+     accent surface, so they use the action colour: the same value as Forma's accent
      in light, bronze pale (#c9a07f) in dark. Forma colours links in two other
      ways, and both keep working:
      - directly: a link with a Forma class of its own ([class*="forma-"]:

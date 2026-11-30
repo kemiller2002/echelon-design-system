@@ -12,17 +12,21 @@ directory (independent of the committed pin) and checks:
 
 1. theme sources: echelon.brand.json, the marketing tokens, every carried
    primitive and the rendered theme CSS equal Forma 0.14.0's sources, apart
-   from identity.assets and the token file's $description;
+   from identity.assets, the token file's $description and the owner-approved
+   values listed in tests/fixtures/approved-brand-deviations.json (the five
+   brand values; for marketing, three repointed role references, two changed
+   and three added primitives, each stated exactly);
 2. dist/echelon.css is byte-identical to dist/brands/echelon.css in the
    release tarball and to BrandCompiler's output for Forma's own manifest,
    apart from the owner-approved colour values listed in
    tests/fixtures/approved-brand-deviations.json (exact property, old and new
    value; nothing else may differ);
 3. marketing: dist/echelon-marketing.css differs from the release's
-   forma-marketing-theme-echelon.css only in comment lines, and
+   forma-marketing-theme-echelon.css only in comment lines and the approved
+   colour values (same exact property, old and new value), and
    forma-marketing.css followed by dist/echelon-marketing.css has exactly the
    CSS of forma-echelon-marketing.css (identical after removing comments and
-   blank lines).
+   blank lines), again apart from the approved colour values.
 """
 import argparse
 import hashlib
@@ -38,7 +42,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build_theme  # noqa: E402
 
 REFERENCE = json.loads((ROOT / "tests/fixtures/forma-v0.14.0-release.json").read_text())
-APPROVED = json.loads((ROOT / "tests/fixtures/approved-brand-deviations.json").read_text())["deviations"]
+_APPROVED_FILE = json.loads((ROOT / "tests/fixtures/approved-brand-deviations.json").read_text())
+APPROVED = _APPROVED_FILE["deviations"]
+MARKETING = _APPROVED_FILE["marketing"]
 
 
 def with_deviations(manifest: dict) -> dict:
@@ -51,10 +57,41 @@ def with_deviations(manifest: dict) -> dict:
     return updated
 
 
-def approved_css_deltas(reference: str, built: str) -> list[str]:
-    """Differences between two brand CSS files that are not approved deviations (empty when only approved ones differ)."""
+def srgb_value(hex_: str) -> dict:
+    """The primitive $value Forma's token files use for a hex colour (pure)."""
+    return {"colorSpace": "srgb", "components": [round(int(hex_[i:i + 2], 16) / 255, 6) for i in (1, 3, 5)],
+            "alpha": 1, "hex": hex_}
+
+
+def with_marketing_deviations(tokens: dict) -> dict:
+    """Forma's marketing token file with the owner-approved role repoints applied (pure)."""
+    updated = json.loads(json.dumps(tokens))
+    for r in MARKETING["tokenRepoints"]:
+        node = get(updated, r["path"].split("."))
+        assert node["$value"] == r["from"], f"approved repoint {r} does not start from Forma 0.14.0's reference"
+        node["$value"] = r["to"]
+    return updated
+
+
+def with_primitive_deviations(primitives: dict) -> dict:
+    """Forma's primitives with the approved in-place changes and additions applied (pure)."""
+    updated = json.loads(json.dumps(primitives))
+    for c in MARKETING["primitiveChanges"]:
+        entry = updated[c["group"]][c["key"]]
+        assert entry["$value"]["hex"] == c["from"], f"approved primitive change {c} does not start from Forma 0.14.0's value"
+        entry["$value"] = srgb_value(c["to"])
+    for a in MARKETING["primitiveAdditions"]:
+        assert a["key"] not in updated[a["group"]], f"approved primitive {a['key']} already exists in Forma 0.14.0"
+        updated[a["group"]][a["key"]] = {"$description": a["description"], "$value": srgb_value(a["hex"])}
+    return updated
+
+
+def line_deltas(ref_lines: list[str], built_lines: list[str], comments_ok: bool = False) -> list[str]:
+    """Differences between two CSS line lists that are not approved deviations (empty when only approved ones differ).
+
+    An approved difference is a custom-property line whose name, old value and new value are one of the
+    approved (property, from, to) triples; with comments_ok, a pair of one-line comments may also differ."""
     allowed = {(f"color-{d['group']}-{d['key']}", d["from"], d["to"]) for d in APPROVED}
-    ref_lines, built_lines = reference.split("\n"), built.split("\n")
     if len(ref_lines) != len(built_lines):
         return [f"line count {len(ref_lines)} != {len(built_lines)}"]
 
@@ -66,10 +103,17 @@ def approved_css_deltas(reference: str, built: str) -> list[str]:
         a, b = pair
         if a == b:
             return False
+        if comments_ok and re.fullmatch(r"/\*.*\*/", a) and re.fullmatch(r"/\*.*\*/", b):
+            return False
         pa, pb = parsed(a), parsed(b)
         return not (pa and pb and pa[0] == pb[0] and (pa[0], pa[1], pb[1]) in allowed)
 
     return [f"{a.strip()} -> {b.strip()}" for a, b in zip(ref_lines, built_lines) if unapproved((a, b))]
+
+
+def approved_css_deltas(reference: str, built: str) -> list[str]:
+    """line_deltas for two CSS texts."""
+    return line_deltas(reference.split("\n"), built.split("\n"))
 
 
 def sha256(data: bytes) -> str:
@@ -129,11 +173,15 @@ def main(argv=None) -> int:
     theirs = json.loads((forma / "themes/echelon/marketing.tokens.json").read_text())
     ours = json.loads((ROOT / "theme/echelon-marketing.tokens.json").read_text())
     theirs.pop("$description"), ours.pop("$description")
-    check(theirs == ours, "theme/echelon-marketing.tokens.json equals Forma's themes/echelon/marketing.tokens.json apart from $description")
+    check(with_marketing_deviations(theirs) == ours,
+          f"theme/echelon-marketing.tokens.json equals Forma's themes/echelon/marketing.tokens.json apart from $description and the {len(MARKETING['tokenRepoints'])} owner-approved role repoints")
     core = json.loads((forma / "tokens/echelon.tokens.json").read_text())["primitive"]
     carried = json.loads((ROOT / "theme/echelon-primitives.tokens.json").read_text())["primitive"]
-    differing = [f"{g}.{k}" for g, group in carried.items() for k, v in group.items() if core[g].get(k) != v]
-    check(not differing, f"all {sum(len(g) for g in carried.values())} carried primitive entries equal Forma's tokens/echelon.tokens.json {differing or ''}")
+    expected_core = with_primitive_deviations(core)
+    differing = [f"{g}.{k}" for g, group in carried.items() for k, v in group.items() if expected_core[g].get(k) != v]
+    check(not differing,
+          f"all {sum(len(g) for g in carried.values())} carried primitive entries equal Forma's tokens/echelon.tokens.json apart from the owner-approved "
+          f"{len(MARKETING['primitiveChanges'])} changes and {len(MARKETING['primitiveAdditions'])} additions {differing or ''}")
     rendered = build_theme.render_template((ROOT / "theme/echelon-marketing.template.css").read_text(), "ef", "echelon")
     check(rendered == (forma / "themes/echelon/marketing.css").read_text(),
           "rendered theme/echelon-marketing.template.css is byte-identical to Forma's themes/echelon/marketing.css")
@@ -166,16 +214,16 @@ def main(argv=None) -> int:
     theme_release = (release / "forma-marketing-theme-echelon.css").read_text()
     ours_body, theirs_body = after_header(marketing).split("\n"), after_header(theme_release).split("\n")
     changed = [(a, b) for a, b in zip(theirs_body, ours_body) if a != b]
-    only_comments = len(ours_body) == len(theirs_body) and all(
-        re.fullmatch(r"/\*.*\*/", a) and re.fullmatch(r"/\*.*\*/", b) for a, b in changed)
-    check(only_comments, f"dist/echelon-marketing.css body equals forma-marketing-theme-echelon.css except {len(changed)} comment lines")
+    deltas = line_deltas(theirs_body, ours_body, comments_ok=True)
+    check(not deltas,
+          f"dist/echelon-marketing.css body equals forma-marketing-theme-echelon.css except {len(changed)} lines: comments and approved colour values {deltas or ''}")
     for theirs_line, ours_line in changed:
         print(f"      Forma: {theirs_line}\n      theme: {ours_line}")
     neutral = (release / "forma-marketing.css").read_text()
     combined = (release / "forma-echelon-marketing.css").read_text()
     reconstructed = css_only(after_header(neutral)) + css_only(after_header(marketing))
     expected = css_only(combined)
-    check(reconstructed == expected,
+    check(not line_deltas(expected, reconstructed),
           f"forma-marketing.css + dist/echelon-marketing.css = forma-echelon-marketing.css ({len(expected)} CSS lines, comments and blank lines removed)")
     return 1 if failures else 0
 
